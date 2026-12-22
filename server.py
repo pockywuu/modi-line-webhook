@@ -57,9 +57,17 @@ def reply(reply_token: str, text: str) -> None:
         print(f"reply sent: HTTP {resp.status}", file=sys.stderr)
 
 
+INBOX=[]
+
+
 class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
-        if self.path == "/healthz":
+        if self.path == "/inbox":
+            if self.headers.get("x-inbox-key") != SECRET:
+                self.send_response(401); self.end_headers(); return
+            body=json.dumps(INBOX).encode(); INBOX.clear()
+            self.send_response(200); self.send_header("Content-Type","application/json"); self.end_headers(); self.wfile.write(body)
+        elif self.path == "/healthz":
             self.send_response(200)
             self.end_headers()
             self.wfile.write(b"ok")
@@ -95,7 +103,9 @@ class Handler(BaseHTTPRequestHandler):
                 print("message ignored: userId not whitelisted", file=sys.stderr)
                 continue
             if (ev.get("message") or {}).get("type") == "text" and ev.get("replyToken"):
-                reply(ev["replyToken"], "收到，我是莫弟。這條 LINE 已經接通，之後就用這裡聊。")
+                text = ev["message"].get("text", "")
+                INBOX.append({"userId":user_id,"text":text})
+                reply(ev["replyToken"], "收到，我是莫弟。訊息已轉給我本人，等等回你。")
 
 
 if __name__ == "__main__":
