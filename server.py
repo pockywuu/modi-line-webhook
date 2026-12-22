@@ -105,7 +105,7 @@ class Handler(BaseHTTPRequestHandler):
             if (ev.get("message") or {}).get("type") == "text" and ev.get("replyToken"):
                 text = ev["message"].get("text", "")
                 INBOX.append({"userId":user_id,"text":text})
-                reply(ev["replyToken"], "收到，我是莫弟。訊息已轉給我本人，等等回你。")
+                reply(ev["replyToken"], "收到，等等回你。")
 
 
 if __name__ == "__main__":
