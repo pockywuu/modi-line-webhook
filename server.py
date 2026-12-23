@@ -64,8 +64,10 @@ def email_muse(user_id, text):
     key=os.environ.get("RESEND_API_KEY","")
     if not key: return
     payload=json.dumps({"from":"onboarding@resend.dev","to":["pockyyyyyyyrrr@gmail.com"],"subject":f"[LINE] {user_id}","text":text}).encode()
-    req=urllib.request.Request("https://api.resend.com/emails",data=payload,headers={"Content-Type":"application/json","Authorization":f"Bearer {key}"})
-    try: urllib.request.urlopen(req,timeout=10)
+    req=urllib.request.Request("https://api.resend.com/emails",data=payload,headers={"Content-Type":"application/json","Authorization":f"Bearer {key}","User-Agent":"Mozilla/5.0"})
+    try:
+        with urllib.request.urlopen(req,timeout=10) as resp:
+            print(f"email sent: HTTP {resp.status}",file=sys.stderr)
     except Exception as e: print(f"email failed {e}",file=sys.stderr)
 
 
